@@ -3,8 +3,8 @@
   "localizedNames": {
     "zh": "红白机"
   },
-  "description": "Scripting 内的红白机模拟器：JSNES 核心（80 种卡带类型），内置 Light From Within Demo，可载入自己的 .nes/.zip 游戏，虚拟手柄方向键+A/B/START/SELECT，带声音。无 Pro 功能。",
-  "version": "0.5.5",
+  "description": "Scripting 内的红白机模拟器：JSNES 核心（80 种卡带类型），内置 Light From Within Demo，可载入自己的 .nes/.zip 游戏，虚拟手柄方向键+A/B/START/SELECT，带声音（被电话等打断后自动恢复）。无 Pro 功能。",
+  "version": "0.5.12",
   "entry": "index.tsx",
   "runInApp": true,
   "icon": "gamecontroller.fill",

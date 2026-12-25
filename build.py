@@ -40,12 +40,12 @@ canvas { display:block; width:100%; aspect-ratio:256/240; image-rendering:pixela
   border-radius:999px; padding:7px 13px; font-size:13px; font-weight:700; }
 .chip.on { background:#e94560; border-color:#e94560; }
 #pad { flex:1; width:min(96vw,480px); display:flex; align-items:center; justify-content:space-between; padding:6px 4px 0; }
-#dpad { position:relative; width:148px; height:148px; }
-.dbtn { position:absolute; width:50px; height:50px; background:rgba(255,255,255,.12);
+#dpad { position:relative; width:200px; height:200px; }
+.dbtn { position:absolute; width:56px; height:56px; background:rgba(255,255,255,.12);
   border:2px solid rgba(255,255,255,.3); color:#fff; font-size:19px; border-radius:12px; touch-action:none; }
 .dbtn:active, .abtn:active, .sbtn:active { background:rgba(233,69,96,.75); }
-#btnUp { left:49px; top:0; } #btnDown { left:49px; bottom:0; }
-#btnLeft { left:0; top:49px; } #btnRight { right:0; top:49px; }
+#btnUp { left:72px; top:0; } #btnDown { left:72px; bottom:0; }
+#btnLeft { left:0; top:72px; } #btnRight { right:0; top:72px; }
 #ab { display:flex; gap:16px; align-items:flex-end; }
 .abtn { width:68px; height:68px; border-radius:50%; background:rgba(233,69,96,.85);
   border:3px solid rgba(255,255,255,.45); color:#fff; font-size:21px; font-weight:900; touch-action:none; }
@@ -90,9 +90,18 @@ canvas { display:block; width:100%; aspect-ratio:256/240; image-rendering:pixela
   var ringL = new Float32Array(16384), ringR = new Float32Array(16384);
   var ringW = 0, ringRpos = 0;
   function ensureAudio(){
-    if (audioCtx) { if (audioCtx.state === 'suspended') audioCtx.resume(); return; }
+    if (audioCtx) {
+      if (audioCtx.state !== 'running') {
+        ringRpos = ringW;
+        var pr = audioCtx.resume(); if (pr && pr.catch) pr.catch(function(){});
+      }
+      return;
+    }
     try {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      audioCtx.onstatechange = function(){
+        if (audioCtx.state !== 'running') setTimeout(ensureAudio, 300);
+      };
       audioNode = audioCtx.createScriptProcessor(1024, 0, 2);
       audioNode.onaudioprocess = function(e){
         var l = e.outputBuffer.getChannelData(0), r = e.outputBuffer.getChannelData(1);
@@ -202,6 +211,11 @@ canvas { display:block; width:100%; aspect-ratio:256/240; image-rendering:pixela
                  KeyX:C.BUTTON_A, KeyZ:C.BUTTON_B, Enter:C.BUTTON_START, ShiftRight:C.BUTTON_SELECT };
   document.addEventListener('keydown', function(e){ if (keymap[e.code] !== undefined) { ensureAudio(); nes.buttonDown(1, keymap[e.code]); e.preventDefault(); } });
   document.addEventListener('keyup', function(e){ if (keymap[e.code] !== undefined) nes.buttonUp(1, keymap[e.code]); });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) ensureAudio(); });
+  window.addEventListener('pageshow', ensureAudio);
+  window.addEventListener('focus', ensureAudio);
+  window.addEventListener('pointerdown', ensureAudio);
+  window.addEventListener('touchstart', ensureAudio);
   loadRom('lfw');
   var last = 0;
   function loop(t){
